@@ -1,0 +1,157 @@
+import json
+import pathlib
+import sys
+import tempfile
+import unittest
+import zipfile
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+
+from packager24 import battle_lab_native, build as pbuild, desktop_runtime, supplements
+import client_patches24
+
+
+class OpenPackager24Tests(unittest.TestCase):
+    def test_no_hardcoded_local_paths_in_src(self):
+        forbidden = ("G:/", "G:\\", "stigmata-fix-20261107", "release-v0.2.1", "release-v0.1.2", "BH3_CLIENT19_ANALYSIS_DIR")
+        hits = []
+        for p in sorted((ROOT / "src").rglob("*.py")):
+            if "__pycache__" in p.parts:
+                continue
+            txt = p.read_text(encoding="utf-8", errors="replace")
+            for tok in forbidden:
+                if tok in txt:
+                    hits.append(f"{p.relative_to(ROOT)}:{tok}")
+        self.assertEqual(hits, [], f"Found hardcoded local references: {hits}")
+
+    def test_native_patches_load_without_keystone(self):
+        dmg_payload, dmg_jump = client_patches24._damage_helper()
+        client_patches24._check_damage_instructions(dmg_payload, dmg_jump)
+        bl_payload, bl_tail = battle_lab_native.assemble()
+        self.assertEqual(len(bl_tail), 4)
+        self.assertGreater(len(bl_payload), 100)
+
+    def test_profile_explicitly_labels_cn_trial_24_and_reference_only(self):
+        prof = json.loads((ROOT / "src/packager24/profile.json").read_text(encoding="utf-8"))
+        by_key = {x["key"]: x for x in prof["required_inputs"]}
+        self.assertIn("国服体验版 2.4", by_key["donor_apk"]["label"])
+        self.assertEqual(by_key["donor_apk"]["hash_policy"], "reference_only")
+        self.assertEqual(by_key["sea_xapk"]["hash_policy"], "reference_only")
+        self.assertIn("client-videos-24.zip", prof["outputs"])
+
+    def test_settings_isolated_from_2017(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            s = desktop_runtime.load_settings(pathlib.Path(tmp))
+            self.assertEqual(desktop_runtime.SETTINGS_FILE, "user-data/settings-bh2018.local.json")
+            self.assertIn("sea_xapk", s)
+            self.assertIn("donor_apk", s)
+
+    def test_bulletin24_and_launcher_urls_and_no_unity3d(self) -> None:
+        import hashlib
+        import json
+        import tempfile
+        import time
+        import zipfile
+        from modules24 import bulletin24
+        from packager24.supplements import SupplementsBundle
+
+        repo = pathlib.Path(__file__).resolve().parents[1]
+
+        def walk_pb(buf: bytes):
+            i, n, out = 0, len(buf), []
+            while i < n:
+                key, shift = 0, 0
+                while True:
+                    b = buf[i]; i += 1
+                    key |= (b & 0x7F) << shift
+                    if not (b & 0x80):
+                        break
+                    shift += 7
+                fn, wt = key >> 3, key & 7
+                if wt == 0:
+                    v, shift = 0, 0
+                    while True:
+                        b = buf[i]; i += 1
+                        v |= (b & 0x7F) << shift
+                        if not (b & 0x80):
+                            break
+                        shift += 7
+                    out.append((fn, wt, v))
+                elif wt == 2:
+                    ln, shift = 0, 0
+                    while True:
+                        b = buf[i]; i += 1
+                        ln |= (b & 0x7F) << shift
+                        if not (b & 0x80):
+                            break
+                        shift += 7
+                    out.append((fn, wt, buf[i:i + ln]))
+                    i += ln
+            return out
+
+        # 1. Zero .unity3d binaries in open-source src/
+        unity3d = list((repo / "src").rglob("*.unity3d"))
+        self.assertEqual(unity3d, [], f"Found forbidden .unity3d in src/: {unity3d}")
+
+        # 2. Bulletin24 structure, weights, dynamic update_time, banner paths
+        before = int(time.time())
+        rsp = bulletin24.response(
+            {"retcode": 0},
+            image_paths={"announcement": "/local/announcement.png", "update": "/local/update.png"},
+        )
+        after = int(time.time())
+        raw_items = rsp["bulletin_list"]
+        self.assertEqual(len(raw_items), 6)
+        parsed = []
+        for raw in raw_items:
+            row = {}
+            for tag, wt, val in walk_pb(raw):
+                name, wire = bulletin24.FIELDS[tag - 1]
+                row[name] = val.decode("utf-8") if wire == 2 else val
+            parsed.append(row)
+        tab0 = [r for r in parsed if r.get("type") == 0]
+        self.assertEqual(len(tab0), 2)
+        guide = next(r for r in tab0 if r["title_button"] == "V2.4离线版说明")
+        update = next(r for r in tab0 if r["title_button"] == "更新公告V0.1.0")
+        self.assertGreater(guide["weight"], update["weight"])
+        self.assertIn("详见左侧更新公告", guide["content"])
+        self.assertIn("当前版本为0.1.0", update["content"])
+        self.assertIn("首次发布", update["content"])
+        self.assertIn("国服体验版 2.4", update["content"])
+        self.assertEqual(guide["banner_path"], "/local/announcement.png")
+        self.assertEqual(update["banner_path"], "/local/update.png")
+        for row in tab0:
+            self.assertGreaterEqual(row["update_time"], before)
+            self.assertLessEqual(row["update_time"], after)
+
+        # 3. LauncherNotice.java links point to BH2018-LOCRENASCI
+        ln = (repo / "src" / "probe" / "android-server-probe" / "app" / "src" / "r15" / "java" / "local" / "bh3" / "server19probe" / "LauncherNotice.java").read_text(encoding="utf-8")
+        self.assertNotIn("BH2017-LOCRENASCI", ln)
+        self.assertIn("https://github.com/ClearwSea/BH2018-LOCRENASCI/releases/latest", ln)
+        self.assertIn("https://github.com/ClearwSea/BH2018-LOCRENASCI#", ln)
+
+        # 4. SupplementsBundle blocks unmanifested files
+        from packager24.supplements import REQUIRED_STATIC, SUPPLY_THEMES, SUPPORTED_KIND
+        with tempfile.TemporaryDirectory() as td:
+            zp = pathlib.Path(td) / "sup.zip"
+            req_paths = list(REQUIRED_STATIC) + [f"images/supply/{t}.png" for t in SUPPLY_THEMES]
+            files = []
+            with zipfile.ZipFile(zp, "w") as zf:
+                for p in req_paths:
+                    data = b"ok"
+                    zf.writestr(p, data)
+                    files.append({"path": p, "size": len(data), "sha256": hashlib.sha256(data).hexdigest()})
+                zf.writestr("unlisted.txt", b"secret")
+                manifest = {"schema": 1, "kind": SUPPORTED_KIND, "version": "0.1.0", "files": files}
+                zf.writestr("supplements.json", json.dumps(manifest))
+            with SupplementsBundle(zp) as pack:
+                self.assertTrue(pack.exists(req_paths[0]))
+                self.assertEqual(pack.read_bytes(req_paths[0]), b"ok")
+                self.assertFalse(pack.exists("unlisted.txt"))
+                with self.assertRaises(KeyError):
+                    pack.read_bytes("unlisted.txt")
+
+
+if __name__ == "__main__":
+    unittest.main()

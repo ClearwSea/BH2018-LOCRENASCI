@@ -1,0 +1,41 @@
+{
+  "format": "bh2018-open-packager-profile",
+  "schema": 2,
+  "required_inputs": [
+    {
+      "key": "sea_xapk",
+      "label": "东南亚服 2.4 客户端（SEA 2.4 XAPK）",
+      "reference_sha256": "1eb91352b4410aef96727b6b085f69d46f6a55de5d0e52cf15e0b1a4487f9ef8",
+      "hash_policy": "reference_only"
+    },
+    {
+      "key": "donor_apk",
+      "label": "国服体验版 2.4 参考客户端（APK，非完整 2.4）",
+      "reference_sha256": "41b0dfa3ed7ffb07cee808acab3691c7ada5f28361023b0c88f3b2aa2a2af042",
+      "hash_policy": "reference_only"
+    },
+    {
+      "key": "resources7x",
+      "label": "7.x PC 资源目录（含 Video/ 的 StreamingAssets）",
+      "hash_policy": "structure_only"
+    },
+    {
+      "key": "supplements",
+      "label": "2018 补充资源包（BH2018-Supplements.zip）",
+      "hash_policy": "strict_manifest_sha256"
+    }
+  ],
+  "ui_assets": [
+    "launcher-hero-bg.png",
+    "artwork.zip",
+    "prototype-data.json",
+    "story-data.json"
+  ],
+  "outputs": [
+    "崩坏3·2018 独立版.apk",
+    "client-videos-24.zip",
+    "client-resources.json",
+    "build-receipt.json"
+  ],
+  "video_count": 105
+}

@@ -1,0 +1,83 @@
+"""SEA 2.4 bulletin response aligned with V1.9 offline & update notice format."""
+import time
+from proto24 import varint, encode, decode
+
+MODULE_NAME = 'bulletin24'
+HANDLED_CMDS = (137,)
+# SEA Bulletin writer 0x673b00, field header addresses in Round 20 Recon 3.
+FIELDS = (('id', 0), ('type', 0), ('weight', 0), ('title_button', 2), ('title', 2),
+          ('banner_path', 2), ('event_date_str', 2), ('content', 2), ('mark', 0),
+          ('begin_time', 0), ('end_time', 0), ('update_time', 0))
+
+CONTENT = (
+    '本游戏所展示内容为个人研究、学习及怀旧记录用途下进行的'
+    '<color=#FFD78AFF>非官方本地化恢复版本</color>，版权归属米哈游。\n\n'
+    '<color=#00C3FFFF>版本说明：</color>\n'
+    '<color=#FF4040FF>1.详见左侧更新公告</color>\n\n'
+    '——来自 <color=#00C3FFFF>GITHUB/ClearwSea</color>\n'
+    '鸣谢 Hssssssssi，以及各位AI。'
+)
+
+UPDATE_CONTENT_V010 = (
+    '<color=#FF4040FF>当前版本为0.1.0</color>。此版本由独立打包器进行构建，并未同整包进行完善验收，遇见BUG是正常情况，请提交issue反馈\n'
+    '\n'
+    '<color=#00C3FFFF>本次修复与改进</color>\n'
+    '1.\u00a0<color=#FF4040FF>首次发布</color> 尝试将2.4版本游戏离线化\n'
+    '\n'
+    '<color=#00C3FFFF>更新提示</color>\n'
+    '请使用 BH-LOCRENASCI 通用打包器导入 bh3-2018 构建主包，并配合 BH2018-Supplements 补充资源包、东南亚服 2.4 客户端、国服体验版 2.4 及 7.x PC 资源构建 APK 与配套视频资源包 client-videos-24.zip；覆盖安装前，请先在启动页导出当前存档并妥善保管。\n'
+    '\n'
+    '<color=#00C3FFFF>问题反馈</color>\n'
+    '如遇异常，请提交issue，并尽可能提供游戏包版本、手机型号、操作步骤、使用角色及报错截图；涉及存档的问题，请同时保留并上传出错时的存档，方便复现与排查，感谢。\n'
+    '\n'
+    '——来自 <color=#00C3FFFF>GITHUB/ClearwSea</color>\n'
+    '鸣谢 Hssssssssi，以及各位AI。'
+)
+
+
+def encode_bulletin(row):
+    if set(row) != {name for name, _ in FIELDS}:
+        raise ValueError('invalid Bulletin fields')
+    out = bytearray()
+    for tag, (name, wire) in enumerate(FIELDS, 1):
+        value = row[name]
+        out += varint(tag << 3 | wire)
+        if wire == 2:
+            if not isinstance(value, str):
+                raise ValueError(name)
+            data = value.encode('utf-8')
+            out += varint(len(data)) + data
+        else:
+            if type(value) is not int or not 0 <= value < 2**32:
+                raise ValueError(name)
+            out += varint(value)
+    return bytes(out)
+
+
+def response(values, image_paths=None):
+    paths = image_paths or {}
+    # Always use current epoch so the native client pops up the bulletin dialog on every launch.
+    now = int(time.time())
+
+    def row(identity, kind, weight, label, content, key, update_ts=now):
+        return dict(id=identity, type=kind, weight=weight, title_button=label,
+                    title='', banner_path=paths.get(key, ''), event_date_str='', content=content,
+                    mark=0, begin_time=1767225600, end_time=2145916800, update_time=update_ts)
+
+    # Keep V2.4 offline guide (weight=1000) permanently above update notices (weight=100);
+    # the native client elevates unread notices above read ones automatically.
+    rows = [row(201801 + kind, kind, 1000, 'V2.4离线版说明', CONTENT, 'announcement', now) for kind in (0, 1)]
+    rows += [row(201811 + kind, kind, 100, '更新公告V0.1.0', UPDATE_CONTENT_V010, 'update', now) for kind in (0, 1)]
+    rows += [row(1, 2, 100, '2018', '崩坏3 · 2018', 'bridge1', now),
+             row(2, 2, 90, 'GitHub', 'GitHub.com/ClearwSea', 'bridge2', now)]
+    whole = int(values.get('type', 1)) in (0, 1)
+    if not whole:
+        requested = set(values.get('bulletin_id_list', []))
+        rows = [r for r in rows if r['id'] in requested]
+    return {'retcode': 0, 'bulletin_list': [encode_bulletin(r) for r in rows], 'is_all': whole}
+
+
+def register(registry, helpers):
+    def handler(state, req, ctx):
+        return [(138, encode('GetBulletinRsp', response(decode('GetBulletinReq', req), ctx.get('bulletin_image_paths'))))]
+    registry[137] = handler

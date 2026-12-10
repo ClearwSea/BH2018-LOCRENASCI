@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+dist/
+work/
+user-data/
+*.jks
+*.keystore
+*.password
