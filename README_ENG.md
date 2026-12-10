@@ -46,7 +46,7 @@
 ## Quick Start
 
 1. Download the universal Windows x64 builder base from [BH-LOCRENASCI-Builder Releases](https://github.com/ClearwSea/BH-LOCRENASCI-Builder/releases) (`BH-LOCRENASCI-Builder-Base-Windows-x64.zip`) and extract it to a short path (e.g., `C:\BH3Builder`).
-2. Download `BH2018-LOCRENASCI-Builder-Main-v0.1.0.zip` and `BH2018-LOCRENASCI-Supplements-v0.1.0.zip` from [BH2018-LOCRENASCI Releases](https://github.com/ClearwSea/BH2018-LOCRENASCI/releases).
+2. Download `BH2018-LOCRENASCI-Builder-Main-v0.1.1.zip` and `BH2018-LOCRENASCI-Supplements-v0.1.0.zip` from [BH2018-LOCRENASCI Releases](https://github.com/ClearwSea/BH2018-LOCRENASCI/releases).
 3. Launch `构建器.exe`, import the 2018 main package ZIP, then select your inputs:
 
 | Required Input | Purpose |

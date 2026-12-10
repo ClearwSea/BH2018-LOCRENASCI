@@ -73,6 +73,10 @@ final class EmbeddedResources {
             File external = context.getExternalFilesDir(null);
             if (external == null) throw new IOException("离线资源存储暂不可用");
             root = new File(external, "assets/Asb"); relative = name.substring(20);
+        } else if (name.startsWith("obb/")) {
+            File obbDir = context.getObbDir();
+            if (obbDir == null) throw new IOException("主资源存储（OBB）暂不可用");
+            root = obbDir; relative = name.substring(4);
         } else throw new IOException("Unknown resource destination");
         File file = new File(root, relative).getCanonicalFile();
         if (!file.getPath().startsWith(root.getCanonicalPath() + File.separator)) throw new IOException("Invalid resource path");
@@ -173,15 +177,11 @@ final class EmbeddedResources {
                 }
                 if (videosReady) verifyProgress.finish();
             }
-            File obb = new File(android.os.Environment.getExternalStorageDirectory(),
-                "Android/obb/com.miHoYo.bh3oversea/main.141.com.miHoYo.bh3oversea.obb");
-            if (!videosReady && !obb.isFile()) throw new VideoRequired();
+            if (!videosReady) throw new VideoRequired();
             if (!expected.isEmpty()) {
                 if (extractProgress == null) extractProgress = new BytesProgress(progress, "extract", extractBytes);
                 extract(context, context.getAssets().open("client-resources.zip"), expected, progress, extractProgress);
             }
-            // An OBB permits startup, but does not certify absent video files.
-            if (!videosReady) { progress.skipped("extract"); return; }
             File part = new File(receipt.getPath() + ".part");
             try (FileOutputStream out = new FileOutputStream(part)) { out.write(version.getBytes("UTF-8")); out.getFD().sync(); }
             Os.rename(part.getPath(), receipt.getPath());

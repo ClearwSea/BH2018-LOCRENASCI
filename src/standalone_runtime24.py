@@ -10,7 +10,7 @@ from pathlib import Path
 
 
 class Runtime:
-    def __init__(self, stage, state_file, password, http_port=8080, game_port=21019,
+    def __init__(self, stage, state_file, password, http_port=9180, game_port=21019,
                  module_context=None, *, cached_sdk_identity=None):
         stage = Path(stage).resolve()
         state_file = Path(state_file).resolve()

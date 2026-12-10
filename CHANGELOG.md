@@ -1,5 +1,11 @@
 # Changelog
 
+## V0.1.1 (2026-12-10)
+- **OBB 自动随资源包导入**：将东南亚服 2.4 主数据包（`obb/main.141.com.miHoYo.bh3oversea.obb`）并入 `client-videos-24.zip`，启动页导入资源包时自动释放到应用专属 `obb/` 目录并做完整性校验，彻底修复首次进入游戏黑屏的问题。
+- **纯 64 位新机 32 位转译层兼容**：服务端进程启动接入 `PythonPlatform.create(this)`，解除纯 `arm64-v8a` 设备在启用 Tango 等 32 位转译层时触发的 Chaquopy ABI 拦截。
+- **本地调度端口切换至 9180**：将内置本地 HTTP 调度端口由 `8080` 调整为冷门四位端口 `9180`，规避与 ColorOS 跨屏互联（`com.oplus.linker`）或本机代理工具的端口冲突。
+- **全按钮一键离线登录与词条补齐**：补齐东南亚服登录页缺失的 11 条中文 `TextMap` 按钮词条，并将登录界面全部三个登录按钮统一路由至 `MiHoYoAccount::LoginTest`，点击任意按钮即可直接一键离线登录进游戏。
+
 ## V0.1.0 (2026-12-10)
 - **首次发布**：尝试将 2.4 版本（2018）游戏离线化，提供面向 `BH-LOCRENASCI-Builder` 通用底座的独立构建主包。
 - 构建期现场合成 `baked24.unity3d` 与 `DataVersion.unity3d`，开源主包与补充包均不包含 `.unity3d` 二进制。

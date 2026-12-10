@@ -112,6 +112,19 @@ def localized_textmap(src, sea, record, old, new, language, *, practice=False):
     header = bytearray(raw[:28])
     struct.pack_into("<q", header, 20, target_pid)
     labels = {key: SHOP_NAMES[identity] for identity, key in SHOP_TEXT_KEYS.items()}
+    labels.update({
+        "Menu_MihoyoFBLoginBtn": "一键离线登录",
+        "Menu_GoogleAccountLogin": "一键离线登录",
+        "Menu_GameCenterAccountLogin": "一键离线登录",
+        "Menu_MihoyoAccountLogin": "离线登录",
+        "Menu_MihoyoAccountLogin_2": "离线登录",
+        "Menu_MihoyoAccountRegister": "离线登录",
+        "Menu_MihoyoChangeUser": "切换账号",
+        "Menu_MihoyoTryUser": "游客登录",
+        "Menu_Title_Unbind": "解绑",
+        "LoginOrRegister_LoginBtnText": "离线登录",
+        "LoginOrRegister_RegisterBtnText": "离线登录",
+    })
     if practice:
         native_labels = battle_lab_resources.localized_labels(language)
         if labels.keys() & native_labels.keys():

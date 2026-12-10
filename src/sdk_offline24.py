@@ -9,6 +9,7 @@ TARGETS = {
     ('Lcom/facebook/unity/FB;', 'Init', 'VL'),
     ('Lcom/facebook/unity/FB;', 'ActivateApp', 'VL'),
     ('Lcom/facebook/unity/FB;', 'LogAppEvent', 'VL'),
+    ('Lcom/facebook/unity/FB;', 'Logout', 'VL'),
 }
 
 def patch(raw):

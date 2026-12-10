@@ -332,6 +332,39 @@ def host(stage: Path, temp: Path, manifest: Path, donor: Path, sea: Path, tools_
     return apk, expected
 
 
+def patch_dispatch_port_9180(raw: bytes) -> bytes:
+    """Switch the patched local dispatch URLs from port 8080 to cold port 9180 in-place."""
+    rule = json.loads((SRC_ROOT / "rules" / "dispatch-patch.json").read_text(encoding="utf-8"))
+    offset = int(rule["offset"])
+    before = bytes.fromhex(rule["after_hex"])
+    if raw[offset:offset + len(before)] != before:
+        raise ValueError(f"dispatch port patch preimage mismatch at {offset:#x}")
+    old_port, new_port = "8080".encode("utf-16le"), "9180".encode("utf-16le")
+    if before.count(old_port) != 2:
+        raise ValueError(f"unexpected dispatch port count: {before.count(old_port)}")
+    after = before.replace(old_port, new_port)
+    patched = bytearray(raw)
+    patched[offset:offset + len(before)] = after
+    return bytes(patched)
+
+
+def patch_one_click_login(raw: bytes) -> bytes:
+    """Route all three overseas login buttons directly to MiHoYoAccount::LoginTest."""
+    from arm24 import Elf
+    elf = Elf(raw)
+    patched = bytearray(raw)
+    for va, before_hex, after_hex in (
+        (0x1c99f14, "812954ea", "bf2954ea"),
+        (0x1c9a034, "842954ea", "772954ea"),
+        (0x31a463c, "58bcedea", "bfaaedea"),
+    ):
+        offset = elf.offset(va, 4, executable=True)
+        if patched[offset:offset + 4] != bytes.fromhex(before_hex):
+            raise ValueError(f"one-click login preimage mismatch at {va:#x}")
+        patched[offset:offset + 4] = bytes.fromhex(after_hex)
+    return bytes(patched)
+
+
 def merge(game: Path, host_apk: Path, sea: Path, shop: Path, output: Path, legacy, supplements_bundle: SupplementsBundle):
     from .battle_lab_native import patch as patch_battle_lab
     from .private_png import patch_images
@@ -367,6 +400,7 @@ def merge(game: Path, host_apk: Path, sea: Path, shop: Path, output: Path, legac
                         )
                     )
                     client = patch_battle_lab(client)
+                    client = patch_one_click_login(patch_dispatch_port_9180(client))
                     expected_client_sha = sha_bytes(client)
                     out.write(client)
                 elif name == "assets/bin/Data/globalgamemanagers":
@@ -493,8 +527,8 @@ def build(
         stage_capabilities(stage)
         legacy.verify_staged_providers(stage)
 
-        log("5/8 生成配套外置视频资源包（client-videos-24.zip，105 段 CG）……")
-        videos = build_media(out, res7x, supp_bundle, ffmpeg_exe, progress=log)
+        log("5/8 生成配套外置资源包（client-videos-24.zip，含主游戏 OBB 与 105 段 CG）……")
+        videos = build_media(out, res7x, supp_bundle, ffmpeg_exe, sea_xapk=sea, progress=log)
         manifest = out / "client-resources.json"
 
         log("6/8 编译 Android 宿主承载层……")

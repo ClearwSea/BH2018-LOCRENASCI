@@ -5,7 +5,7 @@ import android.content.Intent;
 import android.os.*;
 import android.util.Log;
 import com.chaquo.python.Python;
-import com.chaquo.python.android.AndroidPlatform;
+import local.bh3.server19probe.PythonPlatform;
 import java.util.ArrayList;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -25,7 +25,7 @@ public class ServerService extends Service {
         final int op = m.what; final Messenger reply = m.replyTo;
         worker.execute(() -> {
             try {
-                if (!Python.isStarted()) Python.start(new AndroidPlatform(this));
+                if (!Python.isStarted()) Python.start(PythonPlatform.create(this));
                 if (!running) {
                     Python.getInstance().getModule("process_guard").callAttr("acquire", this);
                     try { Python.getInstance().getModule("r15_entry").callAttr("start", this); }

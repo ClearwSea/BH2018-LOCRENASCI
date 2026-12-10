@@ -17,7 +17,7 @@ from proto24 import COMMANDS, decode, encode
 from server24 import AccountState, DEFAULT_STATE_PATH, account_uid
 
 PROTOBUF = "application/x-protobuf"
-DISPATCH_PORT = 8080
+DISPATCH_PORT = 9180
 GAME_PORT = 21019
 DATA_VERSION_PATH = "/data/android_compressed/DataVersion.unity3d"
 DATA_VERSION_FIXTURE = Path(__file__).with_name("fixtures") / "DataVersion.unity3d"

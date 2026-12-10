@@ -8,7 +8,8 @@ import subprocess
 from pathlib import Path
 from zipfile import ZipFile, ZIP_STORED
 
-from .validation import VIDEO, hash_file, verify_video
+import hashlib
+from .validation import OBB, OBB_PACK, VIDEO, hash_file, verify_video
 
 SRC_ROOT = Path(__file__).resolve().parents[1]
 
@@ -58,7 +59,7 @@ def _verify_mp4_with_ffmpeg(ffmpeg_exe: Path, mp4_path: Path, *, require_audio: 
     return has_audio
 
 
-def build_media(out: Path, resources7x: Path, supplements_bundle, ffmpeg_exe: Path, progress=None):
+def build_media(out: Path, resources7x: Path, supplements_bundle, ffmpeg_exe: Path, sea_xapk: Path = None, progress=None):
     names, required_audio = inventory()
     video_dir = Path(resources7x) / "Video"
     if not video_dir.is_dir():
@@ -117,6 +118,20 @@ def build_media(out: Path, resources7x: Path, supplements_bundle, ffmpeg_exe: Pa
             member = VIDEO + p.name
             z.write(p, member)
             entries.append({"path": member, "size": p.stat().st_size, "sha256": hash_file(p), "pack": "video"})
+        if sea_xapk is not None:
+            if progress:
+                progress("正在写入主游戏数据包（OBB，约 1.3 GB）……")
+            with ZipFile(sea_xapk) as outer, outer.open(OBB) as src, z.open(OBB_PACK, "w") as dst:
+                h = hashlib.sha256()
+                obb_size = 0
+                while True:
+                    chunk = src.read(4 * 1024 * 1024)
+                    if not chunk:
+                        break
+                    dst.write(chunk)
+                    h.update(chunk)
+                    obb_size += len(chunk)
+            entries.append({"path": OBB_PACK, "size": obb_size, "sha256": h.hexdigest(), "pack": "video"})
     manifest = out / "client-resources.json"
     manifest.write_text(json.dumps({"version": "bh2018-open-1", "entries": entries}, indent=2) + "\n", encoding="utf-8")
     verify_video(video_zip, manifest)

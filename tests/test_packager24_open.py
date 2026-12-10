@@ -102,7 +102,7 @@ class OpenPackager24Tests(unittest.TestCase):
         )
         after = int(time.time())
         raw_items = rsp["bulletin_list"]
-        self.assertEqual(len(raw_items), 6)
+        self.assertEqual(len(raw_items), 8)
         parsed = []
         for raw in raw_items:
             row = {}
@@ -111,14 +111,14 @@ class OpenPackager24Tests(unittest.TestCase):
                 row[name] = val.decode("utf-8") if wire == 2 else val
             parsed.append(row)
         tab0 = [r for r in parsed if r.get("type") == 0]
-        self.assertEqual(len(tab0), 2)
+        self.assertEqual(len(tab0), 3)
         guide = next(r for r in tab0 if r["title_button"] == "V2.4离线版说明")
-        update = next(r for r in tab0 if r["title_button"] == "更新公告V0.1.0")
+        update = next(r for r in tab0 if r["title_button"] == "更新公告V0.1.1")
         self.assertGreater(guide["weight"], update["weight"])
         self.assertIn("详见左侧更新公告", guide["content"])
-        self.assertIn("当前版本为0.1.0", update["content"])
-        self.assertIn("首次发布", update["content"])
-        self.assertIn("国服体验版 2.4", update["content"])
+        self.assertIn("当前版本为V0.1.1", update["content"])
+        self.assertIn("一键离线登录", update["content"])
+        self.assertIn("arm64-v8a", update["content"])
         self.assertEqual(guide["banner_path"], "/local/announcement.png")
         self.assertEqual(update["banner_path"], "/local/update.png")
         for row in tab0:

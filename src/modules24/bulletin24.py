@@ -19,7 +19,7 @@ CONTENT = (
 )
 
 UPDATE_CONTENT_V010 = (
-    '<color=#FF4040FF>当前版本为0.1.0</color>。此版本由独立打包器进行构建，并未同整包进行完善验收，遇见BUG是正常情况，请提交issue反馈\n'
+    '<color=#FF4040FF>该公告面向V0.1.0</color>。此版本由独立打包器进行构建，并未同整包进行完善验收，遇见BUG是正常情况，请提交issue反馈\n'
     '\n'
     '<color=#00C3FFFF>本次修复与改进</color>\n'
     '1.\u00a0<color=#FF4040FF>首次发布</color> 尝试将2.4版本游戏离线化\n'
@@ -34,6 +34,22 @@ UPDATE_CONTENT_V010 = (
     '鸣谢 Hssssssssi，以及各位AI。'
 )
 
+UPDATE_CONTENT_V011 = (
+    '<color=#FF4040FF>当前版本为V0.1.1</color>。此版本由独立打包器进行构建，并未同整包进行完善验收，遇见BUG是正常情况，请提交issue反馈\n'
+    '\n'
+    '<color=#00C3FFFF>本次修复与改进</color>\n'
+    '1.\u00a0<color=#FF4040FF>优化</color> <b>登录入口</b>，补齐东南亚服登录界面缺失的中文按钮词条，并将全部三个登录按钮统一为一键离线登录，避免误触第三方登录回调或切换账号报错。\n'
+    '2.\u00a0<color=#FF4040FF>兼容修复</color> <b>纯 64 位（arm64-v8a）机型启动问题</b>，解除服务端在 32 位转译层（如 Tango）环境下被 ABI 校验拦截的限制，并调整本地调度端口以避开系统进程占用。\n'
+    '\n'
+    '<color=#00C3FFFF>更新提示</color>\n'
+    '请导入新版构建主包并沿用 V0.1.0 配套补充资源包重新构建 APK；覆盖安装前，请先在启动页导出当前存档并妥善保管。\n'
+    '\n'
+    '<color=#00C3FFFF>问题反馈</color>\n'
+    '如遇异常，请提交issue，并尽可能提供游戏包版本、手机型号、操作步骤、使用角色及报错截图；涉及存档的问题，请同时保留并上传出错时的存档，方便复现与排查，感谢。\n'
+    '\n'
+    '——来自 <color=#00C3FFFF>GITHUB/ClearwSea</color>\n'
+    '鸣谢 Hssssssssi，以及各位AI。'
+)
 
 def encode_bulletin(row):
     if set(row) != {name for name, _ in FIELDS}:
@@ -67,6 +83,7 @@ def response(values, image_paths=None):
     # Keep V2.4 offline guide (weight=1000) permanently above update notices (weight=100);
     # the native client elevates unread notices above read ones automatically.
     rows = [row(201801 + kind, kind, 1000, 'V2.4离线版说明', CONTENT, 'announcement', now) for kind in (0, 1)]
+    rows += [row(201821 + kind, kind, 101, '更新公告V0.1.1', UPDATE_CONTENT_V011, 'update', now) for kind in (0, 1)]
     rows += [row(201811 + kind, kind, 100, '更新公告V0.1.0', UPDATE_CONTENT_V010, 'update', now) for kind in (0, 1)]
     rows += [row(1, 2, 100, '2018', '崩坏3 · 2018', 'bridge1', now),
              row(2, 2, 90, 'GitHub', 'GitHub.com/ClearwSea', 'bridge2', now)]

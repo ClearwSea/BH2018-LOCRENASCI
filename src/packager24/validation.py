@@ -8,6 +8,7 @@ APK = 'com.miHoYo.bh3oversea.apk'
 OBB = 'Android/obb/com.miHoYo.bh3oversea/main.141.com.miHoYo.bh3oversea.obb'
 UI_ASSETS = ('launcher-hero-bg.png', 'artwork.zip', 'prototype-data.json', 'story-data.json')
 VIDEO = 'external/assets/Video/'
+OBB_PACK = 'obb/main.141.com.miHoYo.bh3oversea.obb'
 
 
 def _names(z):
@@ -73,9 +74,10 @@ def verify_video(archive, manifest):
             raise ValueError('ZIP members differ from manifest')
         for e in entries:
             p = e['path']
-            if (not p.startswith(VIDEO) or PurePosixPath(p).name != p[len(VIDEO):]
-                    or e.get('pack') != 'video'):
-                raise ValueError('invalid video path or pack')
+            is_video = p.startswith(VIDEO) and PurePosixPath(p).name == p[len(VIDEO):]
+            is_obb = (p == OBB_PACK)
+            if (not (is_video or is_obb) or e.get('pack') != 'video'):
+                raise ValueError('invalid video/obb path or pack')
             with z.open(p) as f:
                 h = hashlib.sha256()
                 size = 0

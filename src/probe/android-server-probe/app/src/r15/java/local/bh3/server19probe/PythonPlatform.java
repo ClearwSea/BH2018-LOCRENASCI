@@ -7,12 +7,12 @@ import com.chaquo.python.android.AndroidPlatform;
 import java.io.*;
 
 /** Use the packaged native ELF ABI when a translator exposes only host ABIs. */
-final class PythonPlatform {
+public final class PythonPlatform {
     private static boolean asset(Context context, String abi) {
         try (InputStream in = context.getAssets().open("chaquopy/stdlib-" + abi + ".imy")) { return true; }
         catch (IOException absent) { return false; }
     }
-    static AndroidPlatform create(Context context) throws IOException {
+    public static AndroidPlatform create(Context context) throws IOException {
         boolean listed = false;
         for (String abi : Build.SUPPORTED_ABIS) if (asset(context, abi)) listed = true;
         if (!listed && asset(context, "armeabi-v7a")) {
