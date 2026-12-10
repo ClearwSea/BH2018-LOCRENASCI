@@ -3,6 +3,8 @@
   <h1>BH2018-LOC-RENASCI</h1>
   <p>面向崩坏BH3_SEA Android V2.4客户端的本地兼容离线运行方案，提供 Python 自写本地服务端、构建期数据合成、客户端原生补丁与配套构建主包。</p>
 
+简体中文 | [English](README_ENG.md)
+
   <p>
     <img src="https://img.shields.io/badge/platform-Android%20ARM32-007ec6" alt="Platform">
     <img src="https://img.shields.io/badge/runtime-Python-3776ab" alt="Runtime">
@@ -17,6 +19,7 @@
     <a href="#-选择使用方式">🚀 快速上手</a> ·
     <a href="#-windows-构建器首次使用与更新">🛠️ 构建说明</a> ·
     <a href="#-详细参考源码导航与实测列表">📖 文档与源码</a> ·
+    <a href="https://github.com/ClearwSea/BH-LOCRENASCI-Builder/blob/main/docs/agent-guide.md">🤖 Agent 协作</a> ·
     <a href="https://github.com/ClearwSea/BH2018-LOCRENASCI">⭐ 点亮小星星</a>
   </p>
 
@@ -53,6 +56,7 @@
 本项目采用 **总仓底座 + 版本构建主包** 分离架构：通用 Windows 离线打包器底座位于 [BH-LOCRENASCI-Builder](https://github.com/ClearwSea/BH-LOCRENASCI-Builder)，本仓库提供 2018（V2.4）版本的构建主包与全部自有源码，可从 [Releases](https://github.com/ClearwSea/BH2018-LOCRENASCI/releases) 下载主包 ZIP 后直接导入底座使用。版本变更见 [更新日志](CHANGELOG.md)。
 
 > [!NOTE]
+> - **AI / LLM / Agent 入口**：如果你是 AI/LLM/Agent，请先阅读总仓的 [Agent 使用说明：构建与游玩（通用版）](https://github.com/ClearwSea/BH-LOCRENASCI-Builder/blob/main/docs/agent-guide.md)（[English](https://github.com/ClearwSea/BH-LOCRENASCI-Builder/blob/main/docs/agent-guide.en.md)），先与用户确认目标版本与已有材料。
 > - 本项目主要采用 **VIBECODING** 方式开发。由独立打包器构建，并未同整包进行完善验收，遇见 BUG 属正常情况，欢迎提交 issue 反馈或直接阅读、验证和改进代码。
 > - 仓库内项目不代表最新开发进度；开发者可在此基础上自行扩展与分支。
 
@@ -102,7 +106,7 @@
 | `BH2018-Supplements-v<版本>.zip` | 独立配套补充包（非开源） | **补充资源包**：配套外围图片与 16 段补充 CG，按 `supplements.json` 清单校验加载（格式见 [补充资源说明](assets/README.md)） |
 | `崩坏3·2018 独立版.apk` + `client-videos-24.zip` | 本地构建生成 | **最终成品**：安装 APK 后在启动页导入同次生成的 `client-videos-24.zip` 即可进入游戏 |
 
-- **首次使用**：将通用底座解压到较短路径（如 `C:\BH3Builder`）→ 运行 `构建器.exe` → 点击「导入构建主包」选择 `bh3-2018-Builder-Main-v0.1.0.zip` → 点击「打开构建界面」→ 选择下方 4 项输入并开始构建。
+- **首次使用**：将通用底座解压到较短路径（如 `C:\BH3Builder`）→ 运行 `构建器.exe` → 点击「导入构建主包」选择 `BH2018-LOCRENASCI-Builder-Main-v0.1.0.zip` → 点击「打开构建界面」→ 选择下方 4 项输入并开始构建。
 - **后续更新与回退**：保留同一底座，直接导入新版主包 ZIP；底座会自动校验文件完整性与工具链兼容性，并支持一键切回上一版本或切换至 2017 主包。
 
 ## 📦 准备材料与生成运行
