@@ -357,6 +357,7 @@ def patch_one_click_login(raw: bytes) -> bytes:
         (0x1c99f14, "812954ea", "bf2954ea"),
         (0x1c9a034, "842954ea", "772954ea"),
         (0x31a463c, "58bcedea", "bfaaedea"),
+        (0x2d0f1e4, "968a87eb", "00f020e3"),
     ):
         offset = elf.offset(va, 4, executable=True)
         if patched[offset:offset + 4] != bytes.fromhex(before_hex):
