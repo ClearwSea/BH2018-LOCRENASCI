@@ -157,7 +157,7 @@
 
 | 参考内容 | 第三方信息 |
 | --- | --- |
-| 东南亚服 2.4（XAPK） |  [BV1zJ411N7Qz](https://www.bilibili.com/video/BV1zJ411N7Qz/) |
+| 东南亚服 2.4（XAPK） |  [Uptodown](https://honkai-impact-3.en.uptodown.com/android/download/91139047) |
 | 国服体验版 2.4（演示版） | [BV1zJ411N7Qz](https://www.bilibili.com/video/BV1zJ411N7Qz/) |
 | V7.0 PC 端资源 | [BV1xCpPezEeM](https://www.bilibili.com/video/BV1xCpPezEeM/) |
 
